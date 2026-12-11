@@ -15,7 +15,7 @@ SKIN_NAMES = {
 SKIN_STATE_GIFS = {
     "Alda": {
         "working": "02", "thinking": "02", "done": "04",
-        "waiting": "01", "error": "01", "idle": "03", "standby": "03",
+        "waiting": "03", "error": "03", "idle": "01", "standby": "01",
     },
     "Drechina": {
         "working": "03", "thinking": "03", "done": "04",

@@ -49,7 +49,7 @@ class SkinTests(unittest.TestCase):
         self.add_skin("skins/Alda", range(1, 5))
         _, frames, calls = self.load("Alda")
         expected = {"working": "02", "thinking": "02", "done": "04",
-                    "waiting": "01", "error": "01", "idle": "03", "standby": "03"}
+                    "waiting": "03", "error": "03", "idle": "01", "standby": "01"}
         for state, number in expected.items():
             self.assertEqual(Path(frames[state][0][0]).name, f"{number}.gif", state)
         self.assertEqual(len(calls), 4)
