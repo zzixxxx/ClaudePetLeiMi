@@ -6,6 +6,12 @@ from .common import PET_SIZE, STATE_GIF
 from PIL import Image, ImageSequence
 
 DEFAULT_SKIN = "Remielle"
+SKIN_NAMES = {
+    "Alda": "艾尔妲",
+    "Drechina": "德蕾琪娜",
+    "Lindwurm": "林德薇恩",
+    "Sunbringer": "梦游布",
+}
 
 
 def animation_frames(path, reference_path=None):
@@ -50,7 +56,7 @@ def available_skins(base):
         for folder in sorted(root.iterdir(), key=lambda p: p.name.casefold()):
             if (folder.is_dir() and folder.name != DEFAULT_SKIN
                     and any(folder.glob("[0-9][0-9].gif"))):
-                skins[folder.name] = folder.name
+                skins[folder.name] = SKIN_NAMES.get(folder.name, folder.name)
     return skins
 
 
