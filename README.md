@@ -84,10 +84,11 @@
 右键桌宠或托盘 → **高级 → 切换主题**，选择 **无套件 / 蕾米埃尔 / 恩娜妲**。
 主题用于用量详情和会话状态面板的立绘装饰，选择后即时预览，重启后记住选择。
 旧版已开启套件的设置会自动对应到“蕾米埃尔”。
+主题立绘统一放在 `assets/themes/` 下：`Remielle.png` 为蕾米埃尔，`Ennata.png` 为恩娜妲。
 
 | 蕾米埃尔 | 恩娜妲 |
 |:---:|:---:|
-| <img src="assets/panel_banner.png" width="180" alt="蕾米埃尔面板套件"> | <img src="assets/themes/Ennata.png" width="180" alt="恩娜妲面板套件"> |
+| <img src="assets/themes/Remielle.png" width="180" alt="蕾米埃尔面板套件"> | <img src="assets/themes/Ennata.png" width="180" alt="恩娜妲面板套件"> |
 
 ### 自动更新
 

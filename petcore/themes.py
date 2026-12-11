@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 THEMES = {"none": "无套件", "Remielle": "蕾米埃尔", "Ennata": "恩娜妲"}
-_BANNERS = {"Remielle": "assets/panel_banner.png", "Ennata": "assets/themes/Ennata.png"}
+_BANNERS = {"Remielle": "assets/themes/Remielle.png", "Ennata": "assets/themes/Ennata.png"}
 
 
 def theme_from_config(config):
