@@ -206,8 +206,10 @@ class Pet:
         self.root.attributes("-transparentcolor", TRANS_COLOR)
         self.root.configure(bg=TRANS_COLOR)
 
-        self.label = tk.Label(self.root, bg=TRANS_COLOR, bd=0)
-        self.label.pack()
+        self.root.pack_propagate(False)
+        self.label = tk.Label(self.root, bg=TRANS_COLOR, bd=0,
+                              highlightthickness=0, padx=0, pady=0)
+        self.label.pack(fill="both", expand=True)
 
         self.tray_icon = None
         self._api_windows = None
@@ -473,7 +475,7 @@ class Pet:
             sw = self.root.winfo_screenwidth()
             sh = self.root.winfo_screenheight()
             x, y = sw - PET_SIZE - 40, sh - PET_SIZE - 80
-        self.root.geometry(f"+{x}+{y}")
+        self.root.geometry(f"{PET_SIZE}x{PET_SIZE}+{x}+{y}")
 
     def _save_cfg(self):
         try:
@@ -492,6 +494,7 @@ class Pet:
     def _switch_skin(self, skin):
         if skin == self.skin:
             return
+        x, y = self.root.winfo_x(), self.root.winfo_y()
         try:
             selected, frames = load_skin(BASE, skin, load_frames)
         except (OSError, ValueError, tk.TclError) as exc:
@@ -502,6 +505,8 @@ class Pet:
         if self.anim_job is not None:
             self.root.after_cancel(self.anim_job)
         self._animate()
+        self.root.geometry(f"{PET_SIZE}x{PET_SIZE}+{x}+{y}")
+        self.root.update_idletasks()
         self._save_cfg()
 
     def _toggle_suite(self):

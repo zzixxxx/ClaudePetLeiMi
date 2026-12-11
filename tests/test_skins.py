@@ -62,6 +62,19 @@ class SkinTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertTrue(all(f is frames["01"] for f in frames.values()))
 
+    def test_drechina_and_lindwurm_requested_states_include_long_idle(self):
+        expected = {"working": "03", "thinking": "03", "done": "04",
+                    "waiting": "02", "error": "02", "idle": "01", "standby": "01"}
+        for skin in ("Drechina", "Lindwurm"):
+            with self.subTest(skin=skin):
+                self.add_skin(f"skins/{skin}", range(1, 5))
+                _, frames, calls = self.load(skin)
+                for state, number in expected.items():
+                    self.assertEqual(Path(frames[state][0][0]).name, f"{number}.gif", state)
+                self.assertEqual(len(calls), 4)
+                self.assertIs(frames["idle"], frames["standby"])
+                self.assertIsNot(frames["done"], frames["standby"])
+
     def test_discovery_excludes_empty_folders_and_reserved_name(self):
         self.add_skin("skins/Empty", [])
         self.add_skin("skins/Custom", [2])
@@ -84,8 +97,6 @@ class SkinTests(unittest.TestCase):
         default = animation_frames(reference)[0][0]
         target = default.getchannel("A").point(lambda v: 255 if v >= 128 else 0).getbbox()
         for path in (base / "skins").rglob("*.gif"):
-            if path.parent.name == DEFAULT_SKIN:
-                continue
             with self.subTest(path=str(path)):
                 original = animation_frames(path)
                 frames = animation_frames(path, reference)
@@ -98,6 +109,7 @@ class SkinTests(unittest.TestCase):
                 box = union.getbbox()
                 self.assertLessEqual(abs((box[3] - box[1]) - (target[3] - target[1])), 2)
                 self.assertLessEqual(abs(box[3] - target[3]), 1)
+                self.assertLessEqual(abs((box[0] + box[2]) - (target[0] + target[2])), 2)
 
 
 if __name__ == "__main__":

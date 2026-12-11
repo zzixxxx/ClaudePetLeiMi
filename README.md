@@ -12,11 +12,11 @@ Claude Code 在干什么，桌宠就演什么（透明置顶小窗，任意拖�
 
 | 表情 | 状态 | 什么时候出现 | 艾尔妲 | 德蕾琪娜 | 林德薇恩 | 梦游布 |
 |:---:|---|---|:---:|:---:|:---:|:---:|
-| <img src="skins/Remielle/02.gif" width="88"> | 干活中 | Claude 正在执行工具（读写文件、跑命令）| <img src="skins/Alda/02.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/02.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/02.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
-| <img src="skins/Remielle/01.gif" width="88"> | 思考中 | 正在生成回复、或两次工具调用之间 | <img src="skins/Alda/02.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/01.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/01.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
-| <img src="skins/Remielle/03.gif" width="88"> | 完成 | 回合结束（展示 10 秒）；空闲超 3 分钟也用这张待机 | <img src="skins/Alda/04.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/03.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/03.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
-| <img src="skins/Remielle/04.gif" width="88"> | 等你回复 | Claude 提问或请求授权，在等你 | <img src="skins/Alda/01.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/04.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/04.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
-| <img src="skins/Remielle/05.gif" width="88"> | 出错了 | 工具执行失败，或 API 报错（连接中断 / 重试失败，从 transcript 补判）| <img src="skins/Alda/01.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/04.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/04.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="skins/Remielle/02.gif" width="88"> | 干活中 | Claude 正在执行工具（读写文件、跑命令）| <img src="skins/Alda/02.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/03.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/03.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="skins/Remielle/01.gif" width="88"> | 思考中 | 正在生成回复、或两次工具调用之间 | <img src="skins/Alda/02.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/03.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/03.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="skins/Remielle/03.gif" width="88"> | 完成 | 回合结束（展示 10 秒）；空闲超 3 分钟也用这张待机 | <img src="skins/Alda/04.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/04.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/04.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="skins/Remielle/04.gif" width="88"> | 等你回复 | Claude 提问或请求授权，在等你 | <img src="skins/Alda/01.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/02.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/02.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="skins/Remielle/05.gif" width="88"> | 出错了 | 工具执行失败，或 API 报错（连接中断 / 重试失败，从 transcript 补判）| <img src="skins/Alda/01.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/02.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/02.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
 | <img src="skins/Remielle/06.gif" width="88"> | 待机 | 没有活跃会话 | <img src="skins/Alda/03.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/01.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/01.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
 
 新开 Claude Code 会话时桌宠自动启动，多会话并发时跟随最近有动静的那个。
@@ -53,11 +53,13 @@ Windows 和 macOS 共用资源。所有皮肤统一放在 `skins/` 下，默认�
 
 各皮肤与状态的对应动画见上方状态表。艾尔妲干活中、思考中用 `02.gif`，
 完成用 `04.gif`，等你回复、出错了用 `01.gif`，待机（含空闲超过 3 分钟）用 `03.gif`。
-德蕾琪娜、林德薇恩的出错状态复用等待动画，待机复用思考动画；梦游布所有状态共用一张动画。
+德蕾琪娜、林德薇恩干活中、思考中用 `03.gif`，完成用 `04.gif`，
+等你回复、出错了用 `02.gif`，待机（含空闲超过 3 分钟）用 `01.gif`；梦游布所有状态共用一张动画。
 
 右键桌宠或托盘 → **高级 → 切换皮肤**，选择角色即可生效。
 “切换皮肤”位于“切换主题”下方，当前皮肤前显示勾选标记，重启后恢复上次选择。
-新皮肤按角色可见区域缩放到默认蕾米埃尔的高度，保持比例和动画中的相对位移。
+所有皮肤使用固定画布，并按蕾米埃尔待机形象统一可见高度、水平中心和底部基线。
+切换皮肤保留窗口坐标，保持角色比例及动画中的相对位移。
 “高级 → 切换主题”仍用于用量 / 会话面板的套件外观。
 
 添加自定义皮肤：在项目或安装目录的 `skins/` 下新建文件夹（文件夹名即菜单名称），

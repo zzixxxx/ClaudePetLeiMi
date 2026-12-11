@@ -17,6 +17,14 @@ SKIN_STATE_GIFS = {
         "working": "02", "thinking": "02", "done": "04",
         "waiting": "01", "error": "01", "idle": "03", "standby": "03",
     },
+    "Drechina": {
+        "working": "03", "thinking": "03", "done": "04",
+        "waiting": "02", "error": "02", "idle": "01", "standby": "01",
+    },
+    "Lindwurm": {
+        "working": "03", "thinking": "03", "done": "04",
+        "waiting": "02", "error": "02", "idle": "01", "standby": "01",
+    },
 }
 
 
@@ -43,9 +51,11 @@ def animation_frames(path, reference_path=None):
     if target is None:
         return frames
     width, height = bounds[2] - bounds[0], bounds[3] - bounds[1]
-    scale = min((target[3] - target[1]) / height, PET_SIZE / width)
+    center = (target[0] + target[2]) / 2
+    max_width = 2 * min(center, PET_SIZE - center)
+    scale = min((target[3] - target[1]) / height, max_width / width)
     size = (max(1, round(width * scale)), max(1, round(height * scale)))
-    origin = ((PET_SIZE - size[0]) // 2, target[3] - size[1])
+    origin = (round(center - size[0] / 2), target[3] - size[1])
     normalized = []
     for rgba, duration in frames:
         canvas = Image.new("RGBA", (PET_SIZE, PET_SIZE))
@@ -92,7 +102,7 @@ def load_skin(base, skin, load_frames):
     frames = {}
     for name, path in selections.items():
         if path not in loaded:
-            options = {} if skin == DEFAULT_SKIN else {
+            options = {
                 "reference_path": str(Path(base) / "skins" / DEFAULT_SKIN / "06.gif")}
             loaded[path] = load_frames(str(path), **options)
             if not loaded[path]:

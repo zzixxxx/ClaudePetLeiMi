@@ -35,8 +35,9 @@ class WindowsSkinTests(unittest.TestCase):
         p.root = m.tk.Tk()
         p.root.withdraw()
         self.addCleanup(p.root.destroy)
-        p.label = m.tk.Label(p.root)
-        p.label.pack()
+        p.root.pack_propagate(False)
+        p.label = m.tk.Label(p.root, bd=0, highlightthickness=0, padx=0, pady=0)
+        p.label.pack(fill="both", expand=True)
         p.display_state = "working"
         p.frame_idx = 0
         p.anim_job = None
@@ -51,19 +52,30 @@ class WindowsSkinTests(unittest.TestCase):
 
     def test_all_bundled_skins_states_persistence_and_timer(self):
         p, m = self.pet, self.module
+        p.root.overrideredirect(True)
+        p.root.geometry("200x200+500+500")
+        p.root.deiconify()
+        p.root.update()
+        position = (p.root.winfo_x(), p.root.winfo_y())
         for skin in [*available_skins(m.BASE), DEFAULT_SKIN]:
             with self.subTest(skin=skin):
                 p._switch_skin(skin)
+                p.root.update_idletasks()
+                self.assertEqual((p.root.winfo_x(), p.root.winfo_y()), position)
+                self.assertEqual((p.root.winfo_width(), p.root.winfo_height()), (200, 200))
                 self.assertEqual(p.skin, skin)
                 for state in STATE_GIF:
                     p._set_display(state)
                     p.root.after_cancel(p.anim_job)
                     p._animate()
                     self.assertTrue(p.label.cget("image"))
+                    p.root.update_idletasks()
+                    self.assertEqual((p.root.winfo_x(), p.root.winfo_y()), position)
                 self.assertEqual(len(p.root.tk.call("after", "info")), 1)
                 if self.cfg.exists():
                     saved = json.loads(self.cfg.read_text())
                     self.assertEqual(saved["skin"], skin)
+                    self.assertEqual((saved["x"], saved["y"]), position)
                     self.assertTrue(saved["notify_alerts"])
                     p.skin = "unset"
                     p._place_window()
