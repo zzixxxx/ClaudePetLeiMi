@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image
 
-THEMES = {"none": "无套件", "Remielle": "蕾米埃尔", "Ennata": "恩娜妲"}
+THEMES = {"none": "无套件", "Remielle": "头号共犯", "Ennata": "恩娜妲"}
 _BANNERS = {"Remielle": "assets/themes/Remielle.png", "Ennata": "assets/themes/Ennata.png"}
 
 
