@@ -37,12 +37,23 @@ class SkinTests(unittest.TestCase):
             self.assertEqual(set(frames), {"01", "02", "03", "04", "05", "06"})
 
     def test_four_frames_reuse_same_skin_for_missing_states(self):
-        self.add_skin("skins/Alda", range(1, 5))
-        selected, frames, calls = self.load("Alda")
-        self.assertEqual(selected, "Alda")
+        self.add_skin("skins/Custom", range(1, 5))
+        selected, frames, calls = self.load("Custom")
+        self.assertEqual(selected, "Custom")
         self.assertEqual(len(calls), 4)
         self.assertIs(frames["05"], frames["04"])
         self.assertIs(frames["06"], frames["01"])
+
+    def test_alda_requested_states_and_long_idle_use_correct_animation(self):
+        self.add_skin("skins/Alda", range(1, 5))
+        _, frames, calls = self.load("Alda")
+        expected = {"working": "02", "thinking": "02", "done": "04",
+                    "waiting": "01", "error": "01", "idle": "03", "standby": "03"}
+        for state, number in expected.items():
+            self.assertEqual(Path(frames[state][0][0]).name, f"{number}.gif", state)
+        self.assertEqual(len(calls), 4)
+        self.assertIs(frames["idle"], frames["standby"])
+        self.assertIsNot(frames["done"], frames["standby"])
 
     def test_single_animation_is_loaded_once(self):
         self.add_skin("skins/Single", [1])

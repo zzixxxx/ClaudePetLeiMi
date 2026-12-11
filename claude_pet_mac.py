@@ -525,7 +525,7 @@ if objc:
 
         # ------ GIF 动画 (一次性定时器链, 支持逐帧时长) ------
         def _animate(self):
-            frames = self.gifs[STATE_GIF[self.display_state]]
+            frames = self.gifs.get(self.display_state, self.gifs[STATE_GIF[self.display_state]])
             img, duration = frames[self.frame_idx % len(frames)]
             self.pet_view.setImage_(img)
             self.frame_idx += 1
@@ -666,7 +666,8 @@ if objc:
                 return
             self.skin, self.gifs = selected, frames
             self.frame_idx = 0
-            self.pet_view.setImage_(self.gifs[STATE_GIF[self.display_state]][0][0])
+            frames = self.gifs.get(self.display_state, self.gifs[STATE_GIF[self.display_state]])
+            self.pet_view.setImage_(frames[0][0])
             self.save_cfg()
 
         def toggleSuite_(self, sender):

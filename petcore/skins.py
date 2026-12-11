@@ -12,6 +12,12 @@ SKIN_NAMES = {
     "Lindwurm": "林德薇恩",
     "Sunbringer": "梦游布",
 }
+SKIN_STATE_GIFS = {
+    "Alda": {
+        "working": "02", "thinking": "02", "done": "04",
+        "waiting": "01", "error": "01", "idle": "03", "standby": "03",
+    },
+}
 
 
 def animation_frames(path, reference_path=None):
@@ -61,7 +67,7 @@ def available_skins(base):
 
 
 def load_skin(base, skin, load_frames):
-    """Return (resolved ID, frames keyed by STATE_GIF values).
+    """Return (resolved ID, frames keyed by STATE_GIF values and state overrides).
 
     Custom skins may omit states: error uses waiting, idle uses thinking,
     and any other missing animation uses the first available numbered GIF.
@@ -75,10 +81,16 @@ def load_skin(base, skin, load_frames):
         raise ValueError("皮肤没有可用的 GIF")
     first = next(iter(paths.values()))
     fallback = {"05": "04", "06": "01"}
+    selections = {
+        name: paths.get(name, paths.get(fallback.get(name), first))
+        for name in set(STATE_GIF.values())
+    }
+    # State overrides also distinguish completion from long-idle standby.
+    for state, name in SKIN_STATE_GIFS.get(skin, {}).items():
+        selections[state] = paths.get(name, first)
     loaded = {}
     frames = {}
-    for name in sorted(set(STATE_GIF.values())):
-        path = paths.get(name, paths.get(fallback.get(name), first))
+    for name, path in selections.items():
         if path not in loaded:
             options = {} if skin == DEFAULT_SKIN else {
                 "reference_path": str(Path(base) / "gifs" / "06.gif")}

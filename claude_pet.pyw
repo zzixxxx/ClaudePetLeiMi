@@ -1541,7 +1541,7 @@ class Pet:
     # ---------- 动画 ----------
 
     def _animate(self):
-        frames = self.gifs[STATE_GIF[self.display_state]]
+        frames = self.gifs.get(self.display_state, self.gifs[STATE_GIF[self.display_state]])
         self.frame_idx %= len(frames)
         photo, duration = frames[self.frame_idx]
         self.label.configure(image=photo)
