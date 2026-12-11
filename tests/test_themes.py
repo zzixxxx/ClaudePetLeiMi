@@ -24,7 +24,7 @@ class ThemeTests(unittest.TestCase):
             with self.subTest(theme=theme):
                 image = load_theme_banner(base, theme)
                 self.assertEqual(image.mode, "RGBA")
-                max_width, max_height = (520, 340) if theme == "ShiningTrio" else (396, 260)
+                max_width, max_height = (460, 300) if theme == "ShiningTrio" else (396, 260)
                 self.assertLessEqual(image.width, max_width)
                 self.assertLessEqual(image.height, max_height)
                 self.assertEqual(image.getchannel("A").getextrema(), (0, 255))

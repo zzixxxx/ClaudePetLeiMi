@@ -31,6 +31,6 @@ def load_theme_banner(base, theme):
         return None
     with Image.open(path) as source:
         image = source.convert("RGBA")
-    bounds = (520, 340) if theme == "ShiningTrio" else (396, 260)
+    bounds = (460, 300) if theme == "ShiningTrio" else (396, 260)
     image.thumbnail(bounds, Image.Resampling.LANCZOS)
     return image
