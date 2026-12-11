@@ -11,7 +11,7 @@ class SkinTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name)
-        self.add_skin("gifs", range(1, 7))
+        self.add_skin("skins/Remielle", range(1, 7))
 
     def add_skin(self, folder, numbers):
         root = self.base / folder
@@ -34,6 +34,7 @@ class SkinTests(unittest.TestCase):
             selected, frames, calls = self.load(selection)
             self.assertEqual(selected, DEFAULT_SKIN)
             self.assertEqual(len(calls), 6)
+            self.assertTrue(all(Path(path).parent.name == "Remielle" for path in calls))
             self.assertEqual(set(frames), {"01", "02", "03", "04", "05", "06"})
 
     def test_four_frames_reuse_same_skin_for_missing_states(self):
@@ -63,7 +64,6 @@ class SkinTests(unittest.TestCase):
 
     def test_discovery_excludes_empty_folders_and_reserved_name(self):
         self.add_skin("skins/Empty", [])
-        self.add_skin("skins/Remielle", [1])
         self.add_skin("skins/Custom", [2])
         self.assertEqual(list(available_skins(self.base)), [DEFAULT_SKIN, "Custom"])
 
@@ -80,10 +80,12 @@ class SkinTests(unittest.TestCase):
 
     def test_bundled_characters_match_default_height_without_changing_timing(self):
         base = Path(__file__).resolve().parents[1]
-        reference = base / "gifs" / "06.gif"
+        reference = base / "skins" / DEFAULT_SKIN / "06.gif"
         default = animation_frames(reference)[0][0]
         target = default.getchannel("A").point(lambda v: 255 if v >= 128 else 0).getbbox()
         for path in (base / "skins").rglob("*.gif"):
+            if path.parent.name == DEFAULT_SKIN:
+                continue
             with self.subTest(path=str(path)):
                 original = animation_frames(path)
                 frames = animation_frames(path, reference)

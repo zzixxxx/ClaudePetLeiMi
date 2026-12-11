@@ -44,7 +44,7 @@ try:
 except ImportError:
     HAS_TRAY = False
 
-GIF_DIR = os.path.join(BASE, "gifs")
+GIF_DIR = os.path.join(BASE, "skins", DEFAULT_SKIN)
 CFG_FILE = os.path.join(BASE, "pet_config.json")
 PID_FILE = os.path.join(BASE, "pet.pid")
 

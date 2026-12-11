@@ -37,8 +37,8 @@ from petcore import (CRED_FILE, POLL_MS, SESS_FILE, SESSION_STATES,
 
 from PIL import Image, ImageDraw, ImageFont
 
-GIF_DIR = os.path.join(BASE, "gifs")
 from petcore.skins import DEFAULT_SKIN, animation_frames, available_skins, load_skin
+GIF_DIR = os.path.join(BASE, "skins", DEFAULT_SKIN)
 ASSET_DIR = os.path.join(BASE, "assets")
 CFG_FILE = os.path.join(BASE, "pet_config_mac.json")
 LOCK_FILE = os.path.join(BASE, "pet-mac.lock")

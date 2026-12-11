@@ -75,7 +75,7 @@ def load_skin(base, skin, load_frames):
     """
     if not isinstance(skin, str) or skin not in available_skins(base):
         skin = DEFAULT_SKIN
-    folder = Path(base) / ("gifs" if skin == DEFAULT_SKIN else "skins/" + skin)
+    folder = Path(base) / "skins" / skin
     paths = {p.stem: p for p in sorted(folder.glob("[0-9][0-9].gif"))}
     if not paths:
         raise ValueError("皮肤没有可用的 GIF")
@@ -93,7 +93,7 @@ def load_skin(base, skin, load_frames):
     for name, path in selections.items():
         if path not in loaded:
             options = {} if skin == DEFAULT_SKIN else {
-                "reference_path": str(Path(base) / "gifs" / "06.gif")}
+                "reference_path": str(Path(base) / "skins" / DEFAULT_SKIN / "06.gif")}
             loaded[path] = load_frames(str(path), **options)
             if not loaded[path]:
                 raise ValueError(f"动画没有可用帧: {path.name}")
