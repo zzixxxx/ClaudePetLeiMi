@@ -879,6 +879,9 @@ class Pet:
         image = self._fig_imgs[self.theme]
         fw, fh = image.size
         x = panel.winfo_x() + (self.PANEL_W - fw) // 2
+        ml, _mt, mr, _mb = self._monitor_work_area(
+            panel.winfo_x() + self.PANEL_W // 2, panel.winfo_y())
+        x = max(ml + 8, min(x, mr - fw - 8))
         y = panel.winfo_y() + self.FIG_INSET - fh
         if not (self.fig_win and self.fig_win.winfo_exists()):
             f = tk.Toplevel(panel)

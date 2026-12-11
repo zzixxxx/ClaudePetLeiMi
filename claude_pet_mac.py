@@ -838,6 +838,9 @@ if objc:
             fw, fh = img.size
             pf = panel.frame()
             x = pf.origin.x + (PANEL_W - fw) / 2
+            screen = (panel.screen() or NSScreen.mainScreen()).visibleFrame()
+            x = max(screen.origin.x + 8,
+                    min(x, screen.origin.x + screen.size.width - fw - 8))
             y = pf.origin.y + panel_h - FIG_INSET  # 立绘底边压进面板顶部
             fig = NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
                 NSMakeRect(x, y, fw, fh), BORDERLESS, BACKING, False)

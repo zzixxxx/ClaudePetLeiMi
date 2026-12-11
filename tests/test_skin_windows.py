@@ -141,7 +141,7 @@ class WindowsSkinTests(unittest.TestCase):
         with patch.object(p, "_open_popup", side_effect=lambda: open_panel("popup")), \
                 patch.object(p, "_open_sessions", side_effect=lambda: open_panel("sess_popup")):
             for theme, expected_size in (("Ramiel", (396, 210)), ("Ennata", (377, 260)),
-                                         ("ShiningTrio", (396, 223)),
+                                         ("ShiningTrio", (520, 293)),
                                          ("Ramiel", (396, 210)), ("none", None)):
                 p._switch_theme(theme)
                 p.root.update_idletasks()
@@ -149,6 +149,14 @@ class WindowsSkinTests(unittest.TestCase):
                 self.assertEqual(p.suite_on, theme != "none")
                 if expected_size:
                     self.assertEqual((p.fig_win._photo.width(), p.fig_win._photo.height()), expected_size)
+                    if theme == "ShiningTrio":
+                        p.popup.geometry("396x260+800+450")
+                        p.popup.update_idletasks()
+                        with patch.object(p, "_monitor_work_area", return_value=(0, 0, 1200, 900)):
+                            p._place_fig()
+                        p.fig_win.update_idletasks()
+                        self.assertGreaterEqual(p.fig_win.winfo_x(), 8)
+                        self.assertLessEqual(p.fig_win.winfo_x() + p.fig_win.winfo_width(), 1192)
                 else:
                     self.assertIsNone(p.fig_win)
                 saved = json.loads(self.cfg.read_text())
