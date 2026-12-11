@@ -7,16 +7,17 @@
 
 ### 状态桌宠
 
-Claude Code 在干什么，桌宠就演什么（透明置顶小窗，任意拖动）：
+Claude Code 在干什么，桌宠就演什么（透明置顶小窗，任意拖动）。
+原“表情”列为默认蕾米埃尔，右侧补充其他皮肤在同一状态下的对应动画：
 
-| 表情 | 状态 | 什么时候出现 |
-|:---:|---|---|
-| <img src="gifs/02.gif" width="88"> | 干活中 | Claude 正在执行工具（读写文件、跑命令）|
-| <img src="gifs/01.gif" width="88"> | 思考中 | 正在生成回复、或两次工具调用之间 |
-| <img src="gifs/03.gif" width="88"> | 完成 | 回合结束（展示 10 秒）；空闲超 3 分钟也用这张待机 |
-| <img src="gifs/04.gif" width="88"> | 等你回复 | Claude 提问或请求授权，在等你 |
-| <img src="gifs/05.gif" width="88"> | 出错了 | 工具执行失败，或 API 报错（连接中断 / 重试失败，从 transcript 补判）|
-| <img src="gifs/06.gif" width="88"> | 待机 | 没有活跃会话 |
+| 表情 | 状态 | 什么时候出现 | 艾尔妲 | 德蕾琪娜 | 林德薇恩 | 梦游布 |
+|:---:|---|---|:---:|:---:|:---:|:---:|
+| <img src="gifs/02.gif" width="88"> | 干活中 | Claude 正在执行工具（读写文件、跑命令）| <img src="skins/Alda/02.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/02.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/02.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="gifs/01.gif" width="88"> | 思考中 | 正在生成回复、或两次工具调用之间 | <img src="skins/Alda/01.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/01.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/01.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="gifs/03.gif" width="88"> | 完成 | 回合结束（展示 10 秒）；空闲超 3 分钟也用这张待机 | <img src="skins/Alda/03.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/03.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/03.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="gifs/04.gif" width="88"> | 等你回复 | Claude 提问或请求授权，在等你 | <img src="skins/Alda/04.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/04.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/04.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="gifs/05.gif" width="88"> | 出错了 | 工具执行失败，或 API 报错（连接中断 / 重试失败，从 transcript 补判）| <img src="skins/Alda/04.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/04.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/04.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
+| <img src="gifs/06.gif" width="88"> | 待机 | 没有活跃会话 | <img src="skins/Alda/01.gif" width="88" alt="艾尔妲"> | <img src="skins/Drechina/01.gif" width="88" alt="德蕾琪娜"> | <img src="skins/Lindwurm/01.gif" width="88" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="88" alt="梦游布"> |
 
 新开 Claude Code 会话时桌宠自动启动，多会话并发时跟随最近有动静的那个。
 
@@ -49,10 +50,8 @@ Claude Code 在干什么，桌宠就演什么（透明置顶小窗，任意拖�
 内置蕾米埃尔（默认）、艾尔妲、德蕾琪娜、林德薇恩、梦游布五套皮肤，
 Windows 和 macOS 共用资源。切换皮肤保留当前工作状态，不需要重启。
 
-| 蕾米埃尔（默认） | 艾尔妲 | 德蕾琪娜 | 林德薇恩 | 梦游布 |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="gifs/06.gif" width="110" alt="蕾米埃尔"> | <img src="skins/Alda/01.gif" width="110" alt="艾尔妲"> | <img src="skins/Drechina/01.gif" width="110" alt="德蕾琪娜"> | <img src="skins/Lindwurm/01.gif" width="110" alt="林德薇恩"> | <img src="skins/Sunbringer/01.gif" width="110" alt="梦游布"> |
-| `gifs/` | `skins/Alda/` | `skins/Drechina/` | `skins/Lindwurm/` | `skins/Sunbringer/` |
+各皮肤与状态的对应动画见上方状态表。艾尔妲、德蕾琪娜、林德薇恩的出错状态
+复用等待动画，待机复用思考动画；梦游布所有状态共用一张动画。
 
 右键桌宠或托盘 → **高级 → 切换皮肤**，选择角色即可生效。
 “切换皮肤”位于“切换主题”下方，当前皮肤前显示勾选标记，重启后恢复上次选择。
