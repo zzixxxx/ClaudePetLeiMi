@@ -11,6 +11,7 @@ SKIN_NAMES = {
     "Drechina": "德蕾琪娜",
     "Lindwurm": "林德薇恩",
     "Sunbringer": "梦游布",
+    "Bangboo": "邦布",
 }
 SKIN_STATE_GIFS = {
     "Alda": {
@@ -69,7 +70,9 @@ def available_skins(base):
     skins = {DEFAULT_SKIN: "蕾米埃尔（默认）"}
     root = Path(base) / "skins"
     if root.is_dir():
-        for folder in sorted(root.iterdir(), key=lambda p: p.name.casefold()):
+        order = {name: index for index, name in enumerate(SKIN_NAMES)}
+        for folder in sorted(root.iterdir(), key=lambda p: (
+                order.get(p.name, len(order)), p.name.casefold())):
             if (folder.is_dir() and folder.name != DEFAULT_SKIN
                     and any(folder.glob("[0-9][0-9].gif"))):
                 skins[folder.name] = SKIN_NAMES.get(folder.name, folder.name)

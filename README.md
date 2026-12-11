@@ -1,6 +1,6 @@
 # ClaudePetLeiMi — Claude Code 状态桌宠
 
-支持蕾米埃尔、艾尔妲、德蕾琪娜、林德薇恩、梦游布、Bangboo 六套皮肤的桌面宠物，
+支持蕾米埃尔、艾尔妲、德蕾琪娜、林德薇恩、梦游布、邦布六套皮肤的桌面宠物，
 实时演出你的 Claude Code 工作状态，顺便帮你盯着用量。
 
 ## 功能
@@ -29,10 +29,10 @@
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | 蕾米埃尔（默认） | <img src="skins/Remielle/02.gif" width="64" alt="蕾米埃尔（默认）·干活中"> | <img src="skins/Remielle/01.gif" width="64" alt="蕾米埃尔（默认）·思考中"> | <img src="skins/Remielle/03.gif" width="64" alt="蕾米埃尔（默认）·完成"> | <img src="skins/Remielle/04.gif" width="64" alt="蕾米埃尔（默认）·等你回复"> | <img src="skins/Remielle/05.gif" width="64" alt="蕾米埃尔（默认）·出错了"> | <img src="skins/Remielle/06.gif" width="64" alt="蕾米埃尔（默认）·待机"> |
 | 艾尔妲 | <img src="skins/Alda/02.gif" width="64" alt="艾尔妲·干活中"> | <img src="skins/Alda/02.gif" width="64" alt="艾尔妲·思考中"> | <img src="skins/Alda/04.gif" width="64" alt="艾尔妲·完成"> | <img src="skins/Alda/03.gif" width="64" alt="艾尔妲·等你回复"> | <img src="skins/Alda/03.gif" width="64" alt="艾尔妲·出错了"> | <img src="skins/Alda/01.gif" width="64" alt="艾尔妲·待机"> |
-| Bangboo | <img src="skins/Bangboo/02.gif" width="64" alt="Bangboo·干活中"> | <img src="skins/Bangboo/01.gif" width="64" alt="Bangboo·思考中"> | <img src="skins/Bangboo/03.gif" width="64" alt="Bangboo·完成"> | <img src="skins/Bangboo/04.gif" width="64" alt="Bangboo·等你回复"> | <img src="skins/Bangboo/05.gif" width="64" alt="Bangboo·出错了"> | <img src="skins/Bangboo/06.gif" width="64" alt="Bangboo·待机"> |
 | 德蕾琪娜 | <img src="skins/Drechina/03.gif" width="64" alt="德蕾琪娜·干活中"> | <img src="skins/Drechina/03.gif" width="64" alt="德蕾琪娜·思考中"> | <img src="skins/Drechina/04.gif" width="64" alt="德蕾琪娜·完成"> | <img src="skins/Drechina/02.gif" width="64" alt="德蕾琪娜·等你回复"> | <img src="skins/Drechina/02.gif" width="64" alt="德蕾琪娜·出错了"> | <img src="skins/Drechina/01.gif" width="64" alt="德蕾琪娜·待机"> |
 | 林德薇恩 | <img src="skins/Lindwurm/03.gif" width="64" alt="林德薇恩·干活中"> | <img src="skins/Lindwurm/03.gif" width="64" alt="林德薇恩·思考中"> | <img src="skins/Lindwurm/04.gif" width="64" alt="林德薇恩·完成"> | <img src="skins/Lindwurm/02.gif" width="64" alt="林德薇恩·等你回复"> | <img src="skins/Lindwurm/02.gif" width="64" alt="林德薇恩·出错了"> | <img src="skins/Lindwurm/01.gif" width="64" alt="林德薇恩·待机"> |
 | 梦游布 | <img src="skins/Sunbringer/01.gif" width="64" alt="梦游布·干活中"> | <img src="skins/Sunbringer/01.gif" width="64" alt="梦游布·思考中"> | <img src="skins/Sunbringer/01.gif" width="64" alt="梦游布·完成"> | <img src="skins/Sunbringer/01.gif" width="64" alt="梦游布·等你回复"> | <img src="skins/Sunbringer/01.gif" width="64" alt="梦游布·出错了"> | <img src="skins/Sunbringer/01.gif" width="64" alt="梦游布·待机"> |
+| 邦布 | <img src="skins/Bangboo/02.gif" width="64" alt="邦布·干活中"> | <img src="skins/Bangboo/01.gif" width="64" alt="邦布·思考中"> | <img src="skins/Bangboo/03.gif" width="64" alt="邦布·完成"> | <img src="skins/Bangboo/04.gif" width="64" alt="邦布·等你回复"> | <img src="skins/Bangboo/05.gif" width="64" alt="邦布·出错了"> | <img src="skins/Bangboo/06.gif" width="64" alt="邦布·待机"> |
 
 空闲超过 3 分钟时，蕾米埃尔改用完成动画休息，其余皮肤继续使用各自的待机动画。
 梦游布所有状态共用一张动画。
