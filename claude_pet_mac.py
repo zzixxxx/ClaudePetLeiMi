@@ -35,10 +35,10 @@ from petcore import (CRED_FILE, POLL_MS, SESS_FILE, SESSION_STATES,
                      limit_rows, local_version, read_oauth, read_sessions,
                      remote_version, settings_1m_base, transcript_info)
 
-from PIL import Image, ImageDraw, ImageFont, ImageSequence
+from PIL import Image, ImageDraw, ImageFont
 
 GIF_DIR = os.path.join(BASE, "gifs")
-from petcore.skins import DEFAULT_SKIN, available_skins, load_skin
+from petcore.skins import DEFAULT_SKIN, animation_frames, available_skins, load_skin
 ASSET_DIR = os.path.join(BASE, "assets")
 CFG_FILE = os.path.join(BASE, "pet_config_mac.json")
 LOCK_FILE = os.path.join(BASE, "pet-mac.lock")
@@ -140,15 +140,11 @@ def pil_to_nsimage(img, logical_w=None, logical_h=None):
     return ns
 
 
-def load_frames(path):
+def load_frames(path, reference_path=None):
     """GIF -> [(NSImage, duration_ms)]. mac 窗口支持真 alpha, 不做键色抠图."""
     frames = []
-    with Image.open(path) as im:
-        for frame in ImageSequence.Iterator(im):
-            rgba = frame.convert("RGBA")
-            rgba.thumbnail((PET_SIZE, PET_SIZE), Image.LANCZOS)
-            duration = max(frame.info.get("duration", 70), 20)
-            frames.append((pil_to_nsimage(rgba, *rgba.size), duration))
+    for rgba, duration in animation_frames(path, reference_path):
+        frames.append((pil_to_nsimage(rgba, *rgba.size), duration))
     return frames
 
 
@@ -635,13 +631,13 @@ if objc:
             for key, title in available_skins(BASE).items():
                 item = add(skins, title, "switchSkin:", key == self.skin)
                 item.setRepresentedObject_(key)
-            skin_item = add(menu, "切换皮肤", None)
-            menu.setSubmenu_forItem_(skins, skin_item)
             menu.addItem_(NSMenuItem.separatorItem())
             adv = NSMenu.alloc().init()
             adv.setAutoenablesItems_(False)
             add(adv, "开启通知", "toggleNotify:", self.notify_alerts)
             add(adv, "切换主题", "toggleSuite:", self.suite_on)
+            skin_item = add(adv, "切换皮肤", None)
+            adv.setSubmenu_forItem_(skins, skin_item)
             add(adv, "卸载", "uninstall:")
             adv_item = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
                 "高级", None, "")

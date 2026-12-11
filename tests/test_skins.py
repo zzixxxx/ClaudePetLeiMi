@@ -1,8 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from PIL import Image, ImageChops
 
-from petcore.skins import DEFAULT_SKIN, available_skins, load_skin
+from petcore.skins import DEFAULT_SKIN, animation_frames, available_skins, load_skin
 
 
 class SkinTests(unittest.TestCase):
@@ -21,7 +22,7 @@ class SkinTests(unittest.TestCase):
     def load(self, skin):
         calls = []
 
-        def loader(path):
+        def loader(path, **options):
             calls.append(path)
             return [(path, 70)]
 
@@ -58,13 +59,32 @@ class SkinTests(unittest.TestCase):
     def test_empty_or_broken_animation_fails(self):
         self.add_skin("skins/Broken", [1])
         with self.assertRaises(ValueError):
-            load_skin(self.base, "Broken", lambda path: [])
+            load_skin(self.base, "Broken", lambda path, **options: [])
 
-        def corrupt(path):
+        def corrupt(path, **options):
             raise OSError("corrupt GIF")
 
         with self.assertRaises(OSError):
             load_skin(self.base, "Broken", corrupt)
+
+    def test_bundled_characters_match_default_height_without_changing_timing(self):
+        base = Path(__file__).resolve().parents[1]
+        reference = base / "gifs" / "06.gif"
+        default = animation_frames(reference)[0][0]
+        target = default.getchannel("A").point(lambda v: 255 if v >= 128 else 0).getbbox()
+        for path in (base / "skins").rglob("*.gif"):
+            with self.subTest(path=str(path)):
+                original = animation_frames(path)
+                frames = animation_frames(path, reference)
+                self.assertEqual([d for _, d in frames], [d for _, d in original])
+                union = Image.new("L", (200, 200))
+                for frame, _ in frames:
+                    self.assertEqual(frame.size, (200, 200))
+                    mask = frame.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+                    union = ImageChops.lighter(union, mask)
+                box = union.getbbox()
+                self.assertLessEqual(abs((box[3] - box[1]) - (target[3] - target[1])), 2)
+                self.assertLessEqual(abs(box[3] - target[3]), 1)
 
 
 if __name__ == "__main__":

@@ -1,9 +1,46 @@
 """Discover local skins and load each distinct animation only once."""
 from pathlib import Path
 
-from .common import STATE_GIF
+from .common import PET_SIZE, STATE_GIF
+
+from PIL import Image, ImageSequence
 
 DEFAULT_SKIN = "Remielle"
+
+
+def animation_frames(path, reference_path=None):
+    """Keep motion intact while matching the default pet's visible height."""
+    frames = []
+    bounds = None
+    with Image.open(path) as image:
+        for frame in ImageSequence.Iterator(image):
+            rgba = frame.convert("RGBA")
+            rgba.thumbnail((PET_SIZE, PET_SIZE), Image.Resampling.LANCZOS)
+            box = rgba.getchannel("A").point(lambda v: 255 if v >= 128 else 0).getbbox()
+            if box:
+                bounds = box if bounds is None else (
+                    min(bounds[0], box[0]), min(bounds[1], box[1]),
+                    max(bounds[2], box[2]), max(bounds[3], box[3]))
+            frames.append((rgba, max(frame.info.get("duration", 70), 20)))
+    if reference_path is None or bounds is None:
+        return frames
+    with Image.open(reference_path) as reference:
+        reference = reference.convert("RGBA")
+        reference.thumbnail((PET_SIZE, PET_SIZE), Image.Resampling.LANCZOS)
+        target = reference.getchannel("A").point(lambda v: 255 if v >= 128 else 0).getbbox()
+    if target is None:
+        return frames
+    width, height = bounds[2] - bounds[0], bounds[3] - bounds[1]
+    scale = min((target[3] - target[1]) / height, PET_SIZE / width)
+    size = (max(1, round(width * scale)), max(1, round(height * scale)))
+    origin = ((PET_SIZE - size[0]) // 2, target[3] - size[1])
+    normalized = []
+    for rgba, duration in frames:
+        canvas = Image.new("RGBA", (PET_SIZE, PET_SIZE))
+        content = rgba.crop(bounds).resize(size, Image.Resampling.LANCZOS)
+        canvas.paste(content, origin)
+        normalized.append((canvas, duration))
+    return normalized
 
 
 def available_skins(base):
@@ -37,7 +74,9 @@ def load_skin(base, skin, load_frames):
     for name in sorted(set(STATE_GIF.values())):
         path = paths.get(name, paths.get(fallback.get(name), first))
         if path not in loaded:
-            loaded[path] = load_frames(str(path))
+            options = {} if skin == DEFAULT_SKIN else {
+                "reference_path": str(Path(base) / "gifs" / "06.gif")}
+            loaded[path] = load_frames(str(path), **options)
             if not loaded[path]:
                 raise ValueError(f"动画没有可用帧: {path.name}")
         frames[name] = loaded[path]

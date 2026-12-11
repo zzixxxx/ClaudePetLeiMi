@@ -42,6 +42,8 @@ class WindowsSkinTests(unittest.TestCase):
         p.anim_job = None
         p.notify_alerts = True
         p.suite_on = False
+        p.ctx_menu = None
+        p.ctx_submenus = []
         p._place_window()
         p.root.update_idletasks()
         p.skin, p.gifs = load_skin(m.BASE, DEFAULT_SKIN, m.load_frames)
@@ -80,6 +82,31 @@ class WindowsSkinTests(unittest.TestCase):
         self.assertIs(p.gifs, frames)
         self.assertEqual(p.anim_job, timer)
         self.assertEqual(self.cfg.read_bytes(), before)
+
+    def test_nested_skin_menu_below_theme_can_hover_and_select(self):
+        from PIL import Image
+        p = self.pet
+        with patch.object(p, "_grab_screen", side_effect=lambda x, y, w, h:
+                          Image.new("RGBA", (w, h), "white")), \
+                patch.object(p, "_animate_in", side_effect=lambda win, *args: win.deiconify()), \
+                patch.object(p, "_bind_outside_close"), \
+                patch.object(p, "_flyout", wraps=p._flyout) as flyout:
+            p._show_menu(100, 100)
+            main_items = flyout.call_args.args[2]
+            self.assertNotIn("切换皮肤", [row[0] for row in main_items if row])
+            advanced = next(row[3] for row in main_items if row and row[0] == "高级")
+            self.assertEqual([row[0] for row in advanced][1:3], ["切换主题", "切换皮肤"])
+            p._open_submenu(p.ctx_menu, advanced, 120)
+            p.root.update()
+            advanced_window = p.ctx_submenus[0]
+            advanced_window.winfo_children()[0].event_generate("<Motion>", x=80, y=96)
+            p.root.update()
+            self.assertEqual(len(p.ctx_submenus), 2)
+            self.assertTrue(advanced_window.winfo_exists())
+            p.ctx_submenus[1].winfo_children()[0].event_generate("<Button-1>", x=80, y=60)
+            self.assertEqual(p.skin, "Alda")
+            self.assertIsNone(p.ctx_menu)
+            self.assertEqual(p.ctx_submenus, [])
 
 
 if __name__ == "__main__":

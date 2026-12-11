@@ -20,12 +20,11 @@ import tkinter as tk
 import urllib.request
 from ctypes import wintypes
 
-from PIL import (Image, ImageDraw, ImageFilter, ImageFont, ImageGrab,
-                 ImageSequence, ImageTk)
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageGrab, ImageTk
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)  # 保证任何启动方式都能 import petcore
-from petcore.skins import DEFAULT_SKIN, available_skins, load_skin
+from petcore.skins import DEFAULT_SKIN, animation_frames, available_skins, load_skin
 
 from petcore import (CRED_FILE, POLL_MS, SESS_FILE, SESS_REG_DIR,
                      SESSION_STATES, STATE_FILE, STATE_GIF, UPDATE_CHECK_S,
@@ -188,18 +187,14 @@ def tray_area_rect():
     return r_task, r_notify
 
 
-def load_frames(path):
+def load_frames(path, reference_path=None):
     frames = []
-    with Image.open(path) as im:
-        for frame in ImageSequence.Iterator(im):
-            rgba = frame.convert("RGBA")
-            rgba.thumbnail((PET_SIZE, PET_SIZE), Image.LANCZOS)
-            # 半透明像素硬阈值二值化, 避免与透明键色混出品红描边
-            mask = rgba.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
-            bg = Image.new("RGBA", rgba.size, TRANS_COLOR)
-            bg.paste(rgba, (0, 0), mask)
-            duration = max(frame.info.get("duration", 70), 20)
-            frames.append((ImageTk.PhotoImage(bg.convert("RGB")), duration))
+    for rgba, duration in animation_frames(path, reference_path):
+        # 半透明像素硬阈值二值化, 避免与透明键色混出品红描边
+        mask = rgba.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+        bg = Image.new("RGBA", rgba.size, TRANS_COLOR)
+        bg.paste(rgba, (0, 0), mask)
+        frames.append((ImageTk.PhotoImage(bg.convert("RGB")), duration))
     return frames
 
 
@@ -541,7 +536,7 @@ class Pet:
         self.label.bind("<Double-Button-1>", lambda e: self._toggle_popup())
 
         self.ctx_menu = None
-        self.ctx_submenu = None
+        self.ctx_submenus = []
         self.label.bind("<Button-3>",
                         lambda e: self._show_menu(e.x_root, e.y_root))
 
@@ -560,13 +555,13 @@ class Pet:
         except Exception:
             return False
 
-    def _close_submenu(self):
-        if getattr(self, "ctx_submenu", None):
+    def _close_submenu(self, level=1):
+        while len(self.ctx_submenus) >= level:
+            submenu = self.ctx_submenus.pop()
             try:
-                self.ctx_submenu.destroy()
+                submenu.destroy()
             except tk.TclError:
                 pass
-            self.ctx_submenu = None
 
     def _close_menu(self):
         self._close_submenu()
@@ -588,6 +583,7 @@ class Pet:
              "" if self.notify_alerts else "", None),
             ("切换主题", self._toggle_suite,
              "" if self.suite_on else "", None),
+            ("切换皮肤", None, "", skin_items),
             ("卸载", self._uninstall, "", None),
         ]
         items = [
@@ -595,7 +591,6 @@ class Pet:
              "", None),
             ("用量详情", self._toggle_popup, "", None),
             ("会话状态", self._toggle_sessions, "", None),
-            ("切换皮肤", None, "", skin_items),
             None,
             ("高级", None, "", adv_items),
             None,
@@ -608,11 +603,11 @@ class Pet:
 
     def _open_submenu(self, parent, subitems, row_y0):
         """在父菜单行右侧展开子菜单 (右侧放不下换左侧)."""
-        if (getattr(self, "ctx_submenu", None)
-                and self.ctx_submenu.winfo_exists()):
-            if self.ctx_submenu._source_items is subitems:
+        level = parent._menu_level + 1
+        if len(self.ctx_submenus) >= level:
+            if self.ctx_submenus[level - 1]._source_items is subitems:
                 return
-            self._close_submenu()
+            self._close_submenu(level)
         sub_w = 190
         px = parent.winfo_x() + parent.winfo_width() - 6
         py = parent.winfo_y() + row_y0 - 6
@@ -620,8 +615,10 @@ class Pet:
                                                     parent.winfo_y() + 10)
         if px + sub_w > mr - 8:
             px = parent.winfo_x() - sub_w + 6
-        self.ctx_submenu = self._flyout(px, py, subitems, main=False)
-        self.ctx_submenu._source_items = subitems
+        submenu = self._flyout(px, py, subitems, main=False)
+        submenu._source_items = subitems
+        submenu._menu_level = level
+        self.ctx_submenus.append(submenu)
 
     def _flyout(self, x, y, items, prefer_up=False, main=True):
         """仿亚克力 flyout 渲染器, 主菜单与子菜单共用.
@@ -715,6 +712,7 @@ class Pet:
             photos[i] = render(i)
 
         m = tk.Toplevel(self.root)
+        m._menu_level = 0
         m._photos = photos  # 持引用防 GC (主/子菜单各自持有)
         m.overrideredirect(True)
         m.attributes("-topmost", True)
@@ -731,11 +729,10 @@ class Pet:
         def on_motion(e):
             cb, i, sub, y0 = row_at(e.y)
             lbl.configure(image=photos[i])
-            if main:
-                if sub is not None:
-                    self._open_submenu(m, sub, y0)
-                elif i >= 0:
-                    self._close_submenu()
+            if sub is not None:
+                self._open_submenu(m, sub, y0)
+            elif i >= 0:
+                self._close_submenu(m._menu_level + 1)
 
         lbl.bind("<Motion>", on_motion)
         lbl.bind("<Leave>", lambda e: lbl.configure(image=photos[-1]))
@@ -754,7 +751,7 @@ class Pet:
 
         def on_focus_out(_e):
             px, py = m.winfo_pointerxy()
-            for wnd in (self.ctx_menu, self.ctx_submenu):
+            for wnd in (self.ctx_menu, *self.ctx_submenus):
                 if wnd and wnd.winfo_exists() and self._pt_inside(wnd, px, py):
                     return
             self._close_menu()
@@ -875,7 +872,7 @@ class Pet:
 
     def _float_wins(self):
         """当前存在的浮层, 按期望 z 序从上到下: 子菜单 > 右键菜单 > 立绘 > 面板."""
-        return [w for w in (self.ctx_submenu, self.ctx_menu, self.fig_win,
+        return [w for w in (*reversed(self.ctx_submenus), self.ctx_menu, self.fig_win,
                             self._active_panel())
                 if w and w.winfo_exists()]
 
@@ -1413,7 +1410,7 @@ class Pet:
         if ts <= getattr(self, "_popover_opened", 0) + 0.05:
             return
         popups = [w for w in (self.popup, self.sess_popup, self.ctx_menu,
-                              self.ctx_submenu, self.fig_win)
+                              *self.ctx_submenus, self.fig_win)
                   if w and w.winfo_exists()]
         if not popups:
             return
