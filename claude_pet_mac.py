@@ -38,6 +38,7 @@ from petcore import (CRED_FILE, POLL_MS, SESS_FILE, SESSION_STATES,
 from PIL import Image, ImageDraw, ImageFont, ImageSequence
 
 GIF_DIR = os.path.join(BASE, "gifs")
+from petcore.skins import DEFAULT_SKIN, available_skins, load_skin
 ASSET_DIR = os.path.join(BASE, "assets")
 CFG_FILE = os.path.join(BASE, "pet_config_mac.json")
 LOCK_FILE = os.path.join(BASE, "pet-mac.lock")
@@ -141,13 +142,13 @@ def pil_to_nsimage(img, logical_w=None, logical_h=None):
 
 def load_frames(path):
     """GIF -> [(NSImage, duration_ms)]. mac 窗口支持真 alpha, 不做键色抠图."""
-    im = Image.open(path)
     frames = []
-    for frame in ImageSequence.Iterator(im):
-        rgba = frame.convert("RGBA")
-        rgba.thumbnail((PET_SIZE, PET_SIZE), Image.LANCZOS)
-        duration = max(frame.info.get("duration", 70), 20)
-        frames.append((pil_to_nsimage(rgba, *rgba.size), duration))
+    with Image.open(path) as im:
+        for frame in ImageSequence.Iterator(im):
+            rgba = frame.convert("RGBA")
+            rgba.thumbnail((PET_SIZE, PET_SIZE), Image.LANCZOS)
+            duration = max(frame.info.get("duration", 70), 20)
+            frames.append((pil_to_nsimage(rgba, *rgba.size), duration))
     return frames
 
 
@@ -467,8 +468,11 @@ if objc:
             self._fetch_now = threading.Event()
             self._refreshing = False
 
-            self.gifs = {name: load_frames(os.path.join(GIF_DIR, f"{name}.gif"))
-                         for name in set(STATE_GIF.values())}
+            try:
+                self.skin, self.gifs = load_skin(
+                    BASE, self.cfg.get("skin", DEFAULT_SKIN), load_frames)
+            except (OSError, ValueError):
+                self.skin, self.gifs = load_skin(BASE, DEFAULT_SKIN, load_frames)
             self.display_state = "idle"
             self.frame_idx = 0
 
@@ -515,7 +519,8 @@ if objc:
             f = self.pet_win.frame()
             self.cfg.update({"x": f.origin.x, "y": f.origin.y,
                              "notify_alerts": self.notify_alerts,
-                             "suite_on": self.suite_on})
+                             "suite_on": self.suite_on,
+                             "skin": self.skin})
             try:
                 with open(CFG_FILE, "w", encoding="utf-8") as fh:
                     json.dump(self.cfg, fh)
@@ -625,6 +630,13 @@ if objc:
             add(menu, "Show App", "openClaude:")
             add(menu, "用量详情", "togglePopup:")
             add(menu, "会话状态", "toggleSessions:")
+            skins = NSMenu.alloc().init()
+            skins.setAutoenablesItems_(False)
+            for key, title in available_skins(BASE).items():
+                item = add(skins, title, "switchSkin:", key == self.skin)
+                item.setRepresentedObject_(key)
+            skin_item = add(menu, "切换皮肤", None)
+            menu.setSubmenu_forItem_(skins, skin_item)
             menu.addItem_(NSMenuItem.separatorItem())
             adv = NSMenu.alloc().init()
             adv.setAutoenablesItems_(False)
@@ -645,6 +657,20 @@ if objc:
 
         def toggleNotify_(self, sender):
             self.notify_alerts = not self.notify_alerts
+            self.save_cfg()
+
+        def switchSkin_(self, sender):
+            skin = sender.representedObject()
+            if skin == self.skin:
+                return
+            try:
+                selected, frames = load_skin(BASE, skin, load_frames)
+            except (OSError, ValueError) as exc:
+                notify(f"皮肤加载失败：{exc}")
+                return
+            self.skin, self.gifs = selected, frames
+            self.frame_idx = 0
+            self.pet_view.setImage_(self.gifs[STATE_GIF[self.display_state]][0][0])
             self.save_cfg()
 
         def toggleSuite_(self, sender):

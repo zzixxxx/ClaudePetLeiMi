@@ -25,6 +25,7 @@ from PIL import (Image, ImageDraw, ImageFilter, ImageFont, ImageGrab,
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)  # 保证任何启动方式都能 import petcore
+from petcore.skins import DEFAULT_SKIN, available_skins, load_skin
 
 from petcore import (CRED_FILE, POLL_MS, SESS_FILE, SESS_REG_DIR,
                      SESSION_STATES, STATE_FILE, STATE_GIF, UPDATE_CHECK_S,
@@ -188,17 +189,17 @@ def tray_area_rect():
 
 
 def load_frames(path):
-    im = Image.open(path)
     frames = []
-    for frame in ImageSequence.Iterator(im):
-        rgba = frame.convert("RGBA")
-        rgba.thumbnail((PET_SIZE, PET_SIZE), Image.LANCZOS)
-        # 半透明像素硬阈值二值化, 避免与透明键色混出品红描边
-        mask = rgba.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
-        bg = Image.new("RGBA", rgba.size, TRANS_COLOR)
-        bg.paste(rgba, (0, 0), mask)
-        duration = max(frame.info.get("duration", 70), 20)
-        frames.append((ImageTk.PhotoImage(bg.convert("RGB")), duration))
+    with Image.open(path) as im:
+        for frame in ImageSequence.Iterator(im):
+            rgba = frame.convert("RGBA")
+            rgba.thumbnail((PET_SIZE, PET_SIZE), Image.LANCZOS)
+            # 半透明像素硬阈值二值化, 避免与透明键色混出品红描边
+            mask = rgba.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+            bg = Image.new("RGBA", rgba.size, TRANS_COLOR)
+            bg.paste(rgba, (0, 0), mask)
+            duration = max(frame.info.get("duration", 70), 20)
+            frames.append((ImageTk.PhotoImage(bg.convert("RGB")), duration))
     return frames
 
 
@@ -209,11 +210,6 @@ class Pet:
         self.root.attributes("-topmost", True)
         self.root.attributes("-transparentcolor", TRANS_COLOR)
         self.root.configure(bg=TRANS_COLOR)
-
-        self.gifs = {
-            name: load_frames(os.path.join(GIF_DIR, f"{name}.gif"))
-            for name in set(STATE_GIF.values())
-        }
 
         self.label = tk.Label(self.root, bg=TRANS_COLOR, bd=0)
         self.label.pack()
@@ -248,6 +244,10 @@ class Pet:
         self.anim_job = None
 
         self._place_window()
+        try:
+            self.skin, self.gifs = load_skin(BASE, self.skin, load_frames)
+        except (OSError, ValueError):
+            self.skin, self.gifs = load_skin(BASE, DEFAULT_SKIN, load_frames)
         self._bind_events()
         self._start_tray()
         self._install_click_hook()
@@ -464,12 +464,14 @@ class Pet:
 
     def _place_window(self):
         x, y = None, None
+        self.skin = DEFAULT_SKIN
         try:
             with open(CFG_FILE, encoding="utf-8") as f:
                 cfg = json.load(f)
             x, y = cfg.get("x"), cfg.get("y")
             self.notify_alerts = cfg.get("notify_alerts", True)
             self.suite_on = cfg.get("suite_on", False)
+            self.skin = cfg.get("skin", DEFAULT_SKIN)
         except Exception:
             pass
         if x is None or y is None:
@@ -483,12 +485,28 @@ class Pet:
             with open(CFG_FILE, "w", encoding="utf-8") as f:
                 json.dump({"x": self.root.winfo_x(), "y": self.root.winfo_y(),
                            "notify_alerts": self.notify_alerts,
-                           "suite_on": self.suite_on}, f)
+                           "suite_on": self.suite_on,
+                           "skin": self.skin}, f)
         except OSError:
             pass
 
     def _toggle_notify(self):
         self.notify_alerts = not self.notify_alerts
+        self._save_cfg()
+
+    def _switch_skin(self, skin):
+        if skin == self.skin:
+            return
+        try:
+            selected, frames = load_skin(BASE, skin, load_frames)
+        except (OSError, ValueError, tk.TclError) as exc:
+            self._notify(f"皮肤加载失败：{exc}")
+            return
+        self.skin, self.gifs = selected, frames
+        self.frame_idx = 0
+        if self.anim_job is not None:
+            self.root.after_cancel(self.anim_job)
+        self._animate()
         self._save_cfg()
 
     def _toggle_suite(self):
@@ -559,6 +577,11 @@ class Pet:
     def _show_menu(self, x, y, prefer_up=False):
         """主菜单. "高级" 带子菜单 (TTB 同款, 卸载收纳其中), 上下有分隔线."""
         self._close_menu()
+        skin_items = [
+            (title, lambda key=key: self._switch_skin(key),
+             "" if key == self.skin else "", None)
+            for key, title in available_skins(BASE).items()
+        ]
         adv_items = [
             # 开启时前面带勾 (TTB 开机自启 同款样式)
             ("开启通知", self._toggle_notify,
@@ -572,6 +595,7 @@ class Pet:
              "", None),
             ("用量详情", self._toggle_popup, "", None),
             ("会话状态", self._toggle_sessions, "", None),
+            ("切换皮肤", None, "", skin_items),
             None,
             ("高级", None, "", adv_items),
             None,
@@ -586,7 +610,9 @@ class Pet:
         """在父菜单行右侧展开子菜单 (右侧放不下换左侧)."""
         if (getattr(self, "ctx_submenu", None)
                 and self.ctx_submenu.winfo_exists()):
-            return
+            if self.ctx_submenu._source_items is subitems:
+                return
+            self._close_submenu()
         sub_w = 190
         px = parent.winfo_x() + parent.winfo_width() - 6
         py = parent.winfo_y() + row_y0 - 6
@@ -595,6 +621,7 @@ class Pet:
         if px + sub_w > mr - 8:
             px = parent.winfo_x() - sub_w + 6
         self.ctx_submenu = self._flyout(px, py, subitems, main=False)
+        self.ctx_submenu._source_items = subitems
 
     def _flyout(self, x, y, items, prefer_up=False, main=True):
         """仿亚克力 flyout 渲染器, 主菜单与子菜单共用.
