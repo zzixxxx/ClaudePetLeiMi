@@ -140,8 +140,8 @@ class WindowsSkinTests(unittest.TestCase):
 
         with patch.object(p, "_open_popup", side_effect=lambda: open_panel("popup")), \
                 patch.object(p, "_open_sessions", side_effect=lambda: open_panel("sess_popup")):
-            for theme, expected_size in (("Remielle", (396, 210)), ("Ennata", (377, 260)),
-                                         ("Remielle", (396, 210)), ("none", None)):
+            for theme, expected_size in (("Ramiel", (396, 210)), ("Ennata", (377, 260)),
+                                         ("Ramiel", (396, 210)), ("none", None)):
                 p._switch_theme(theme)
                 p.root.update_idletasks()
                 self.assertEqual(p.theme, theme)

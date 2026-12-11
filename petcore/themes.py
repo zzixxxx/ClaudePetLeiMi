@@ -4,15 +4,17 @@ from pathlib import Path
 
 from PIL import Image
 
-THEMES = {"none": "无套件", "Remielle": "头号共犯", "Ennata": "恩娜妲"}
-_BANNERS = {"Remielle": "assets/themes/Remielle.png", "Ennata": "assets/themes/Ennata.png"}
+THEMES = {"none": "无套件", "Ramiel": "头号共犯", "Ennata": "恩娜妲"}
+_BANNERS = {"Ramiel": "assets/themes/Ramiel.png", "Ennata": "assets/themes/Ennata.png"}
 
 
 def theme_from_config(config):
     theme = config.get("theme")
+    if theme == "Remielle":
+        return "Ramiel"
     if isinstance(theme, str) and theme in THEMES:
         return theme
-    return "Remielle" if config.get("suite_on", False) else "none"
+    return "Ramiel" if config.get("suite_on", False) else "none"
 
 
 def theme_banner_path(base, theme):
