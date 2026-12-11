@@ -1,0 +1,31 @@
+"""Panel suite choices, legacy configuration migration and banner assets."""
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+THEMES = {"none": "无套件", "Remielle": "蕾米埃尔", "Ennata": "恩娜妲"}
+_BANNERS = {"Remielle": "assets/panel_banner.png", "Ennata": "assets/themes/Ennata.png"}
+
+
+def theme_from_config(config):
+    theme = config.get("theme")
+    if isinstance(theme, str) and theme in THEMES:
+        return theme
+    return "Remielle" if config.get("suite_on", False) else "none"
+
+
+def theme_banner_path(base, theme):
+    relative = _BANNERS.get(theme)
+    return Path(base) / relative if relative else None
+
+
+@lru_cache(maxsize=8)
+def load_theme_banner(base, theme):
+    path = theme_banner_path(base, theme)
+    if path is None:
+        return None
+    with Image.open(path) as source:
+        image = source.convert("RGBA")
+    image.thumbnail((396, 260), Image.Resampling.LANCZOS)
+    return image

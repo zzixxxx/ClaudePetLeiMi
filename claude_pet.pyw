@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageGrab, ImageTk
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)  # 保证任何启动方式都能 import petcore
 from petcore.skins import DEFAULT_SKIN, animation_frames, available_skins, load_skin
+from petcore.themes import THEMES, load_theme_banner, theme_banner_path, theme_from_config
 
 from petcore import (CRED_FILE, POLL_MS, SESS_FILE, SESS_REG_DIR,
                      SESSION_STATES, STATE_FILE, STATE_GIF, UPDATE_CHECK_S,
@@ -462,12 +463,14 @@ class Pet:
     def _place_window(self):
         x, y = None, None
         self.skin = DEFAULT_SKIN
+        self.theme = "none"
         try:
             with open(CFG_FILE, encoding="utf-8") as f:
                 cfg = json.load(f)
             x, y = cfg.get("x"), cfg.get("y")
             self.notify_alerts = cfg.get("notify_alerts", True)
-            self.suite_on = cfg.get("suite_on", False)
+            self.theme = theme_from_config(cfg)
+            self.suite_on = self.theme != "none"
             self.skin = cfg.get("skin", DEFAULT_SKIN)
         except Exception:
             pass
@@ -483,6 +486,7 @@ class Pet:
                 json.dump({"x": self.root.winfo_x(), "y": self.root.winfo_y(),
                            "notify_alerts": self.notify_alerts,
                            "suite_on": self.suite_on,
+                           "theme": self.theme,
                            "skin": self.skin}, f)
         except OSError:
             pass
@@ -509,12 +513,17 @@ class Pet:
         self.root.update_idletasks()
         self._save_cfg()
 
-    def _toggle_suite(self):
-        """高级-切换套件: 蕾米埃尔套件皮肤 <-> 空白面板 (默认空白).
-
-        切换后自动(重新)打开面板即时看效果: 已开面板原地刷新, 没开则打开用量面板.
-        """
-        self.suite_on = not self.suite_on
+    def _switch_theme(self, theme):
+        """Switch panel suites and immediately preview the selected artwork."""
+        if theme not in THEMES or theme == self.theme:
+            return
+        try:
+            load_theme_banner(BASE, theme)
+        except (OSError, ValueError) as exc:
+            self._notify(f"主题加载失败：{exc}")
+            return
+        self.theme = theme
+        self.suite_on = theme != "none"
         self._save_cfg()
         # 无论开关方向, 一律重开面板 (完整入场动画, 效果立现):
         # 原来开着会话面板就重开会话面板, 其余情况开用量面板
@@ -582,12 +591,16 @@ class Pet:
              "" if key == self.skin else "", None)
             for key, title in available_skins(BASE).items()
         ]
+        theme_items = [
+            (title, lambda key=key: self._switch_theme(key),
+             "" if key == self.theme else "", None)
+            for key, title in THEMES.items()
+        ]
         adv_items = [
             # 开启时前面带勾 (TTB 开机自启 同款样式)
             ("开启通知", self._toggle_notify,
              "" if self.notify_alerts else "", None),
-            ("切换主题", self._toggle_suite,
-             "" if self.suite_on else "", None),
+            ("切换主题", None, "", theme_items),
             ("切换皮肤", None, "", skin_items),
             ("卸载", self._uninstall, "", None),
         ]
@@ -820,6 +833,10 @@ class Pet:
 
     FIG_INSET = 68  # 立绘压进面板顶部的高度(px), 其余部分悬在面板外
 
+    def _has_suite(self):
+        path = theme_banner_path(BASE, self.theme)
+        return bool(path and path.is_file())
+
     def _close_fig(self):
         if self.fig_win:
             try:
@@ -844,11 +861,12 @@ class Pet:
     def _place_fig(self):
         """异形立绘窗口: 键色透明, 骑在当前面板顶缘 (下沿压入 FIG_INSET)."""
         panel = self._active_panel()
-        path = os.path.join(ASSET_DIR, "panel_banner.png")
-        if not (self.suite_on and panel and os.path.exists(path)):
+        if not (panel and self._has_suite()):
             return
-        if not hasattr(Pet, "_fig_img"):
-            img = Image.open(path).convert("RGBA")
+        if not hasattr(self, "_fig_imgs"):
+            self._fig_imgs = {}
+        if self.theme not in self._fig_imgs:
+            img = load_theme_banner(BASE, self.theme)
             # 半透明像素(翅膀羽毛)的 RGB 被原图黑底污染, 直接不透明渲染会发黑:
             # 先按真实 alpha 混白去污染, 再用宽阈值(>=30)做键色蒙版保形体
             on_white = Image.new("RGB", img.size, "#ffffff")
@@ -857,8 +875,9 @@ class Pet:
                 lambda v: 255 if v >= 30 else 0)
             base = Image.new("RGB", img.size, TRANS_COLOR)
             base.paste(on_white, (0, 0), mask)
-            Pet._fig_img = base
-        fw, fh = Pet._fig_img.size
+            self._fig_imgs[self.theme] = base
+        image = self._fig_imgs[self.theme]
+        fw, fh = image.size
         x = panel.winfo_x() + (self.PANEL_W - fw) // 2
         y = panel.winfo_y() + self.FIG_INSET - fh
         if not (self.fig_win and self.fig_win.winfo_exists()):
@@ -868,7 +887,7 @@ class Pet:
             f.attributes("-toolwindow", True)
             f.attributes("-transparentcolor", TRANS_COLOR)
             f.configure(bg=TRANS_COLOR)
-            photo = ImageTk.PhotoImage(Pet._fig_img)
+            photo = ImageTk.PhotoImage(image)
             f._photo = photo
             tk.Label(f, image=photo, bd=0, bg=TRANS_COLOR).pack()
             self.fig_win = f
@@ -987,8 +1006,7 @@ class Pet:
 
         # 异形立绘悬于面板顶部 (独立键色窗口叠加, 参考套件图);
         # 面板内只留白色占位, 让立绘压进来的下半身有落脚处
-        if self.suite_on and os.path.exists(
-                os.path.join(ASSET_DIR, "panel_banner.png")):
+        if self._has_suite():
             tk.Frame(self.popup, bg=bg,
                      height=self.FIG_INSET - 10).pack(fill="x")
 
@@ -1460,8 +1478,7 @@ class Pet:
         win._border_size = None  # 边框控件已随子控件销毁, 需重建
         bg, fg, dim = self.P_BG, self.P_FG, self.P_DIM
 
-        if self.suite_on and os.path.exists(
-                os.path.join(ASSET_DIR, "panel_banner.png")):
+        if self._has_suite():
             tk.Frame(win, bg=bg, height=self.FIG_INSET - 10).pack(fill="x")
 
         head = tk.Frame(win, bg=bg)

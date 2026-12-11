@@ -34,7 +34,12 @@ class WindowsSkinTests(unittest.TestCase):
         p = self.pet
         p.root = m.tk.Tk()
         p.root.withdraw()
-        self.addCleanup(p.root.destroy)
+        def close_root():
+            for job in p.root.tk.call("after", "info"):
+                p.root.after_cancel(job)
+            p.root.destroy()
+
+        self.addCleanup(close_root)
         p.root.pack_propagate(False)
         p.label = m.tk.Label(p.root, bd=0, highlightthickness=0, padx=0, pady=0)
         p.label.pack(fill="both", expand=True)
@@ -45,6 +50,7 @@ class WindowsSkinTests(unittest.TestCase):
         p.suite_on = False
         p.ctx_menu = None
         p.ctx_submenus = []
+        p.popup = p.sess_popup = p.fig_win = None
         p._place_window()
         p.root.update_idletasks()
         p.skin, p.gifs = load_skin(m.BASE, DEFAULT_SKIN, m.load_frames)
@@ -108,6 +114,8 @@ class WindowsSkinTests(unittest.TestCase):
             self.assertNotIn("切换皮肤", [row[0] for row in main_items if row])
             advanced = next(row[3] for row in main_items if row and row[0] == "高级")
             self.assertEqual([row[0] for row in advanced][1:3], ["切换主题", "切换皮肤"])
+            self.assertEqual([row[0] for row in advanced[1][3]], ["无套件", "蕾米埃尔", "恩娜妲"])
+            self.assertTrue(advanced[1][3][0][2])
             p._open_submenu(p.ctx_menu, advanced, 120)
             p.root.update()
             advanced_window = p.ctx_submenus[0]
@@ -119,6 +127,51 @@ class WindowsSkinTests(unittest.TestCase):
             self.assertEqual(p.skin, "Alda")
             self.assertIsNone(p.ctx_menu)
             self.assertEqual(p.ctx_submenus, [])
+
+    def test_theme_selection_refreshes_artwork_and_remembers_choice(self):
+        p, m = self.pet, self.module
+
+        def open_panel(attr):
+            panel = m.tk.Toplevel(p.root)
+            panel.geometry("396x260+450+450")
+            setattr(p, attr, panel)
+            panel.update_idletasks()
+            p._place_fig()
+
+        with patch.object(p, "_open_popup", side_effect=lambda: open_panel("popup")), \
+                patch.object(p, "_open_sessions", side_effect=lambda: open_panel("sess_popup")):
+            for theme, expected_size in (("Remielle", (396, 210)), ("Ennata", (377, 260)),
+                                         ("Remielle", (396, 210)), ("none", None)):
+                p._switch_theme(theme)
+                p.root.update_idletasks()
+                self.assertEqual(p.theme, theme)
+                self.assertEqual(p.suite_on, theme != "none")
+                if expected_size:
+                    self.assertEqual((p.fig_win._photo.width(), p.fig_win._photo.height()), expected_size)
+                else:
+                    self.assertIsNone(p.fig_win)
+                saved = json.loads(self.cfg.read_text())
+                self.assertEqual(saved["theme"], theme)
+                p._place_window()
+                self.assertEqual(p.theme, theme)
+            p._close_popup()
+            open_panel("sess_popup")
+            p._switch_theme("Ennata")
+            self.assertIsNone(p.popup)
+            self.assertTrue(p.sess_popup.winfo_exists())
+            self.assertTrue(p.fig_win.winfo_exists())
+
+    def test_failed_theme_load_preserves_current_selection(self):
+        p, m = self.pet, self.module
+        p._save_cfg()
+        before = self.cfg.read_bytes()
+        with patch.object(m, "load_theme_banner", side_effect=OSError("missing banner")), \
+                patch.object(p, "_notify") as notify:
+            p._switch_theme("Ennata")
+        notify.assert_called_once()
+        self.assertEqual(p.theme, "none")
+        self.assertFalse(p.suite_on)
+        self.assertEqual(self.cfg.read_bytes(), before)
 
 
 if __name__ == "__main__":

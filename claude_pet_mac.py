@@ -38,6 +38,7 @@ from petcore import (CRED_FILE, POLL_MS, SESS_FILE, SESSION_STATES,
 from PIL import Image, ImageDraw, ImageFont
 
 from petcore.skins import DEFAULT_SKIN, animation_frames, available_skins, load_skin
+from petcore.themes import THEMES, load_theme_banner, theme_banner_path, theme_from_config
 GIF_DIR = os.path.join(BASE, "skins", DEFAULT_SKIN)
 ASSET_DIR = os.path.join(BASE, "assets")
 CFG_FILE = os.path.join(BASE, "pet_config_mac.json")
@@ -250,8 +251,7 @@ def render_usage_panel(data, api_ts, credits_today_fn, projection_fn,
         "used_credits") is not None
     proj = projection_fn(rows) if rows else None
 
-    top = (FIG_INSET - 10 if suite_on and os.path.exists(
-        os.path.join(ASSET_DIR, "panel_banner.png")) else 0)
+    top = FIG_INSET - 10 if suite_on else 0
     h = top + 14 + 22 + 6          # 标题区
     if not rows:
         h += 40
@@ -340,8 +340,7 @@ def render_usage_panel(data, api_ts, credits_today_fn, projection_fn,
 
 def render_sessions_panel(sess_items, suite_on):
     """会话状态面板整图. sess_items: [(状态, 显示名, ago文本, ctx或None)]."""
-    top = (FIG_INSET - 10 if suite_on and os.path.exists(
-        os.path.join(ASSET_DIR, "panel_banner.png")) else 0)
+    top = FIG_INSET - 10 if suite_on else 0
     h = top + 14 + 22 + 8
     if not sess_items:
         h += 34
@@ -450,7 +449,8 @@ if objc:
             except Exception:
                 pass
             self.notify_alerts = self.cfg.get("notify_alerts", True)
-            self.suite_on = self.cfg.get("suite_on", False)
+            self.theme = theme_from_config(self.cfg)
+            self.suite_on = self.theme != "none"
 
             self._api_windows = None
             self._api_full = None
@@ -516,6 +516,7 @@ if objc:
             self.cfg.update({"x": f.origin.x, "y": f.origin.y,
                              "notify_alerts": self.notify_alerts,
                              "suite_on": self.suite_on,
+                             "theme": self.theme,
                              "skin": self.skin})
             try:
                 with open(CFG_FILE, "w", encoding="utf-8") as fh:
@@ -635,7 +636,13 @@ if objc:
             adv = NSMenu.alloc().init()
             adv.setAutoenablesItems_(False)
             add(adv, "开启通知", "toggleNotify:", self.notify_alerts)
-            add(adv, "切换主题", "toggleSuite:", self.suite_on)
+            themes = NSMenu.alloc().init()
+            themes.setAutoenablesItems_(False)
+            for key, title in THEMES.items():
+                item = add(themes, title, "switchTheme:", key == self.theme)
+                item.setRepresentedObject_(key)
+            theme_item = add(adv, "切换主题", None)
+            adv.setSubmenu_forItem_(themes, theme_item)
             skin_item = add(adv, "切换皮肤", None)
             adv.setSubmenu_forItem_(skins, skin_item)
             add(adv, "卸载", "uninstall:")
@@ -670,8 +677,17 @@ if objc:
             self.pet_view.setImage_(frames[0][0])
             self.save_cfg()
 
-        def toggleSuite_(self, sender):
-            self.suite_on = not self.suite_on
+        def switchTheme_(self, sender):
+            theme = sender.representedObject()
+            if theme not in THEMES or theme == self.theme:
+                return
+            try:
+                load_theme_banner(BASE, theme)
+            except (OSError, ValueError) as exc:
+                notify(f"主题加载失败：{exc}")
+                return
+            self.theme = theme
+            self.suite_on = theme != "none"
             self.save_cfg()
             was_sessions = self.sess_popup is not None
             self.close_panels()
@@ -755,7 +771,7 @@ if objc:
         def _usage_render(self):
             return render_usage_panel(self._api_full, self._api_ts,
                                       self._credits.today_delta,
-                                      self._pct.projection, self.suite_on,
+                                      self._pct.projection, self._has_suite(),
                                       self._refreshing)
 
         def _sessions_render(self):
@@ -777,7 +793,7 @@ if objc:
                                              self._settings_1m_base)
                 items.append((state, title or tail,
                               fmt_ago(info.get("ts")), ctx))
-            return render_sessions_panel(items, self.suite_on)
+            return render_sessions_panel(items, self._has_suite())
 
         def _show_panel(self, img, h, regions):
             x, y = self._panel_pos(h)
@@ -811,11 +827,14 @@ if objc:
             y = max(scr.origin.y + 8, y)
             return x, y
 
+        def _has_suite(self):
+            path = theme_banner_path(BASE, self.theme)
+            return bool(path and path.is_file())
+
         def _place_fig(self, panel, panel_h):
-            path = os.path.join(ASSET_DIR, "panel_banner.png")
-            if not (self.suite_on and os.path.exists(path)):
+            if not self._has_suite():
                 return
-            img = Image.open(path).convert("RGBA")
+            img = load_theme_banner(BASE, self.theme)
             fw, fh = img.size
             pf = panel.frame()
             x = pf.origin.x + (PANEL_W - fw) / 2
