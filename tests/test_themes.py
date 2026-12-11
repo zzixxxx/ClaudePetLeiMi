@@ -9,6 +9,7 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(theme_from_config({}), "none")
         self.assertEqual(theme_from_config({"theme": "Remielle", "suite_on": False}), "Ramiel")
         self.assertEqual(theme_from_config({"theme": "Ramiel"}), "Ramiel")
+        self.assertEqual(theme_from_config({"theme": "ShiningTrio"}), "ShiningTrio")
         self.assertEqual(theme_from_config({"suite_on": True}), "Ramiel")
         self.assertEqual(theme_from_config({"suite_on": False}), "none")
         self.assertEqual(theme_from_config({"suite_on": True, "theme": "none"}), "none")
@@ -19,7 +20,7 @@ class ThemeTests(unittest.TestCase):
     def test_each_banner_fits_panel_and_preserves_transparency(self):
         base = str(Path(__file__).resolve().parents[1])
         self.assertIsNone(load_theme_banner(base, "none"))
-        for theme in ("Ramiel", "Ennata"):
+        for theme in ("Ramiel", "Ennata", "ShiningTrio"):
             with self.subTest(theme=theme):
                 image = load_theme_banner(base, theme)
                 self.assertEqual(image.mode, "RGBA")

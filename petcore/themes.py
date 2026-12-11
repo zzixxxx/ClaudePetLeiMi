@@ -4,8 +4,10 @@ from pathlib import Path
 
 from PIL import Image
 
-THEMES = {"none": "无套件", "Ramiel": "头号共犯", "Ennata": "恩娜妲"}
-_BANNERS = {"Ramiel": "assets/themes/Ramiel.png", "Ennata": "assets/themes/Ennata.png"}
+THEMES = {"none": "无套件", "Ramiel": "头号共犯", "Ennata": "恩娜妲",
+          "ShiningTrio": "闪光三重奏"}
+_BANNERS = {"Ramiel": "assets/themes/Ramiel.png", "Ennata": "assets/themes/Ennata.png",
+            "ShiningTrio": "assets/themes/ShiningTrio.png"}
 
 
 def theme_from_config(config):

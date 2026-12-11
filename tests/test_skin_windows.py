@@ -114,7 +114,7 @@ class WindowsSkinTests(unittest.TestCase):
             self.assertNotIn("切换皮肤", [row[0] for row in main_items if row])
             advanced = next(row[3] for row in main_items if row and row[0] == "高级")
             self.assertEqual([row[0] for row in advanced][1:3], ["切换主题", "切换皮肤"])
-            self.assertEqual([row[0] for row in advanced[1][3]], ["无套件", "头号共犯", "恩娜妲"])
+            self.assertEqual([row[0] for row in advanced[1][3]], ["无套件", "头号共犯", "恩娜妲", "闪光三重奏"])
             self.assertTrue(advanced[1][3][0][2])
             p._open_submenu(p.ctx_menu, advanced, 120)
             p.root.update()
@@ -141,6 +141,7 @@ class WindowsSkinTests(unittest.TestCase):
         with patch.object(p, "_open_popup", side_effect=lambda: open_panel("popup")), \
                 patch.object(p, "_open_sessions", side_effect=lambda: open_panel("sess_popup")):
             for theme, expected_size in (("Ramiel", (396, 210)), ("Ennata", (377, 260)),
+                                         ("ShiningTrio", (396, 223)),
                                          ("Ramiel", (396, 210)), ("none", None)):
                 p._switch_theme(theme)
                 p.root.update_idletasks()
